@@ -1,0 +1,518 @@
+<div class="create-tender-card" *ngIf="showForm">
+        <div class="create-tender-header">
+          <h3>{{ editTenderId ? 'Edit Tender' : 'Create New Tender' }}</h3>
+          <button class="btn-close" (click)="onCancel()" type="button">×</button>
+        </div>
+  <form (ngSubmit)="onSubmitTender(tenderForm)" class="create-tender-form" #tenderForm="ngForm">
+    
+    <!-- Section 1: Tender Type Selection -->
+    <div class="form-section">
+      <h4 class="section-title">1. Tender Type Selection</h4>
+      <div class="form-group">
+        <label class="form-label">Select Tender Cover Type <span class="required">*</span></label>
+        <div class="radio-group">
+          <label class="radio-label">
+            <input type="radio" name="tenderType" value="single-cover" [(ngModel)]="newTender.tenderType" required #tenderType="ngModel">
+            <span>Single Cover (Financial only) Request for Proposal</span>
+          </label>
+          <label class="radio-label">
+            <input type="radio" name="tenderType" value="two-cover" [(ngModel)]="newTender.tenderType" required>
+            <span>Two Cover (Technical + Financial) Request for Proposal</span>
+          </label>
+        </div>
+        <div *ngIf="tenderType.invalid && tenderType.touched" class="error-message">
+          <span>Tender cover type selection is required</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 2: Basic Information -->
+    <div class="form-section">
+      <h4 class="section-title">2. Basic Information</h4>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="tenderTitle" class="form-label">Tender Title <span class="required">*</span></label>
+          <input type="text" id="tenderTitle" class="form-control" 
+                 [(ngModel)]="newTender.tenderTitle" 
+                 name="tenderTitle" 
+                 required
+                 minlength="5"
+                 maxlength="200"
+                 #tenderTitle="ngModel">
+          <div *ngIf="tenderTitle.invalid && tenderTitle.touched" class="error-message">
+            <span *ngIf="tenderTitle.errors?.['required']">Tender title is required</span>
+            <span *ngIf="tenderTitle.errors?.['minlength']">Tender title must be at least 5 characters</span>
+            <span *ngIf="tenderTitle.errors?.['maxlength']">Tender title must not exceed 200 characters</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="tenderReferenceNo" class="form-label">Tender Reference No.</label>
+          <input type="text" id="tenderReferenceNo" class="form-control" [(ngModel)]="newTender.tenderReferenceNo" name="tenderReferenceNo" readonly>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="description" class="form-label">Description / Scope of Work <span class="required">*</span></label>
+        <textarea id="description" class="form-control" 
+                  [(ngModel)]="newTender.description" 
+                  name="description" 
+                  rows="4" 
+                  required
+                  minlength="20"
+                  maxlength="2000"
+                  #description="ngModel"></textarea>
+        <div *ngIf="description.invalid && description.touched" class="error-message">
+          <span *ngIf="description.errors?.['required']">Description is required</span>
+          <span *ngIf="description.errors?.['minlength']">Description must be at least 20 characters</span>
+          <span *ngIf="description.errors?.['maxlength']">Description must not exceed 2000 characters</span>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="tenderTypeCategory" class="form-label">Tender Type <span class="required">*</span></label>
+          <select id="tenderTypeCategory" class="form-control" 
+                  [(ngModel)]="newTender.tenderTypeCategory" 
+                  name="tenderTypeCategory" 
+                  required
+                  #tenderTypeCategory="ngModel">
+            <option value="">Select Type</option>
+            <option value="Goods">Goods</option>
+            <option value="Services">Services</option>
+            <option value="Works">Works</option>
+          </select>
+          <div *ngIf="tenderTypeCategory.invalid && tenderTypeCategory.touched" class="error-message">
+            <span>Tender type is required</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="selectionMethod" class="form-label">Selection Method <span class="required">*</span></label>
+          <select id="selectionMethod" class="form-control" 
+                  [(ngModel)]="newTender.selectionMethod" 
+                  name="selectionMethod" 
+                  required
+                  #selectionMethod="ngModel">
+            <option value="">Select Method</option>
+            <option value="L1">L1</option>
+            <option value="QCBS">QCBS</option>
+            <option value="Item wise L1">Item wise L1</option>
+          </select>
+          <div *ngIf="selectionMethod.invalid && selectionMethod.touched" class="error-message">
+            <span>Selection method is required</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- L1 Fields -->
+      <div *ngIf="isL1Selected" class="conditional-section">
+        <h5 class="subsection-title">L1 Selection Criteria</h5>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="preQualificationL1" class="form-label">Pre-Qualification <span class="required">*</span></label>
+            <select id="preQualificationL1" class="form-control" 
+                    [(ngModel)]="newTender.preQualificationL1" 
+                    name="preQualificationL1" 
+                    required
+                    #preQualificationL1="ngModel">
+              <option value="">Select</option>
+              <option value="Yes">Yes</option>
+              <option value="No">No</option>
+            </select>
+            <div *ngIf="preQualificationL1.invalid && preQualificationL1.touched" class="error-message">
+              <span>Pre-qualification is required</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="minTechnicalScoreL1" class="form-label">Minimum Technical Qualification Score</label>
+            <input type="number" id="minTechnicalScoreL1" class="form-control" 
+                   [(ngModel)]="newTender.minTechnicalScoreL1" 
+                   name="minTechnicalScoreL1" 
+                   min="0" 
+                   max="100"
+                   #minTechnicalScoreL1="ngModel">
+            <div *ngIf="minTechnicalScoreL1.invalid && minTechnicalScoreL1.touched" class="error-message">
+              <span>Score must be between 0 and 100</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- QCBS Fields -->
+      <div *ngIf="isQCBSSelected" class="conditional-section">
+        <h5 class="subsection-title">QCBS Selection Criteria</h5>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="preQualificationQCBS" class="form-label">Pre-Qualification <span class="required">*</span></label>
+            <select id="preQualificationQCBS" class="form-control" 
+                    [(ngModel)]="newTender.preQualificationQCBS" 
+                    name="preQualificationQCBS" 
+                    required
+                    #preQualificationQCBS="ngModel">
+              <option value="">Select</option>
+              <option value="Yes">Yes</option>
+              <option value="No">No</option>
+            </select>
+            <div *ngIf="preQualificationQCBS.invalid && preQualificationQCBS.touched" class="error-message">
+              <span>Pre-qualification is required</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="technicalWeightage" class="form-label">Technical Weightage (%) <span class="required">*</span></label>
+            <input type="number" id="technicalWeightage" class="form-control" 
+                   [(ngModel)]="newTender.technicalWeightage" 
+                   name="technicalWeightage" 
+                   min="0" 
+                   max="100" 
+                   required
+                   #technicalWeightage="ngModel">
+            <div *ngIf="technicalWeightage.invalid && technicalWeightage.touched" class="error-message">
+              <span *ngIf="technicalWeightage.errors?.['required']">Technical weightage is required</span>
+              <span *ngIf="technicalWeightage.errors?.['min'] || technicalWeightage.errors?.['max']">Weightage must be between 0 and 100</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="financialWeightage" class="form-label">Financial Weightage (%) <span class="required">*</span></label>
+            <input type="number" id="financialWeightage" class="form-control" 
+                   [(ngModel)]="newTender.financialWeightage" 
+                   name="financialWeightage" 
+                   min="0" 
+                   max="100" 
+                   required
+                   #financialWeightage="ngModel">
+            <div *ngIf="financialWeightage.invalid && financialWeightage.touched" class="error-message">
+              <span *ngIf="financialWeightage.errors?.['required']">Financial weightage is required</span>
+              <span *ngIf="financialWeightage.errors?.['min'] || financialWeightage.errors?.['max']">Weightage must be between 0 and 100</span>
+            </div>
+            <div *ngIf="isQCBSSelected && technicalWeightage.value && financialWeightage.value && !isQcbsWeightageValid" class="error-message">
+              <span>Technical and Financial weightage must sum to 100%</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="minTechnicalScoreQCBS" class="form-label">Minimum Technical Qualification Score</label>
+            <input type="number" id="minTechnicalScoreQCBS" class="form-control" 
+                   [(ngModel)]="newTender.minTechnicalScoreQCBS" 
+                   name="minTechnicalScoreQCBS" 
+                   min="0" 
+                   max="100"
+                   #minTechnicalScoreQCBS="ngModel">
+            <div *ngIf="minTechnicalScoreQCBS.invalid && minTechnicalScoreQCBS.touched" class="error-message">
+              <span>Score must be between 0 and 100</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="department" class="form-label">Department <span class="required">*</span></label>
+          <input type="text" id="department" class="form-control" 
+                 [(ngModel)]="newTender.department" 
+                 name="department" 
+                 required
+                 minlength="3"
+                 maxlength="100"
+                 #department="ngModel">
+          <div *ngIf="department.invalid && department.touched" class="error-message">
+            <span *ngIf="department.errors?.['required']">Department is required</span>
+            <span *ngIf="department.errors?.['minlength']">Department must be at least 3 characters</span>
+            <span *ngIf="department.errors?.['maxlength']">Department must not exceed 100 characters</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="division" class="form-label">Division</label>
+          <input type="text" id="division" class="form-control"
+                 [(ngModel)]="newTender.division"
+                 name="division"
+                 maxlength="100">
+        </div>
+        <div class="form-group">
+          <label for="tenderCategory" class="form-label">Tender Category <span class="required">*</span></label>
+          <select id="tenderCategory" class="form-control" 
+                  [(ngModel)]="newTender.tenderCategory" 
+                  name="tenderCategory" 
+                  required
+                  #tenderCategory="ngModel">
+            <option value="">Select Category</option>
+            <option value="Open">Open</option>
+            <option value="Limited">Limited</option>
+            <option value="Single">Single</option>
+          </select>
+          <div *ngIf="tenderCategory.invalid && tenderCategory.touched" class="error-message">
+            <span>Tender category is required</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="tenderValidity" class="form-label">Tender Validity (in days) <span class="required">*</span></label>
+          <input type="number" id="tenderValidity" class="form-control" 
+                 [(ngModel)]="newTender.tenderValidity" 
+                 name="tenderValidity" 
+                 min="1" 
+                 max="365"
+                 required
+                 #tenderValidity="ngModel">
+          <div *ngIf="tenderValidity.invalid && tenderValidity.touched" class="error-message">
+            <span *ngIf="tenderValidity.errors?.['required']">Tender validity is required</span>
+            <span *ngIf="tenderValidity.errors?.['min']">Validity must be at least 1 day</span>
+            <span *ngIf="tenderValidity.errors?.['max']">Validity must not exceed 365 days</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 3: Key Dates -->
+    <div class="form-section">
+      <h4 class="section-title">3. Key Dates</h4>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="tenderPublicationDate" class="form-label">Tender Publication Date</label>
+          <input type="date" id="tenderPublicationDate" class="form-control" [(ngModel)]="newTender.tenderPublicationDate" name="tenderPublicationDate" readonly>
+        </div>
+        <div class="form-group">
+          <label for="preBidQueryDate" class="form-label">Pre-Bid Query Submission Date <span class="required">*</span></label>
+          <input type="date" id="preBidQueryDate" class="form-control" 
+                 [(ngModel)]="newTender.preBidQueryDate" 
+                 name="preBidQueryDate" 
+                 required
+                 #preBidQueryDate="ngModel">
+          <div *ngIf="preBidQueryDate.invalid && preBidQueryDate.touched" class="error-message">
+            <span>Pre-bid query date is required</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="preBidQueryTime" class="form-label">Pre-Bid Query Submission Time <span class="required">*</span></label>
+          <input type="time" id="preBidQueryTime" class="form-control" 
+                 [(ngModel)]="newTender.preBidQueryTime" 
+                 name="preBidQueryTime" 
+                 required
+                 #preBidQueryTime="ngModel">
+          <div *ngIf="preBidQueryTime.invalid && preBidQueryTime.touched" class="error-message">
+            <span>Pre-bid query time is required</span>
+          </div>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="bidSubmissionDate" class="form-label">Bid Submission End Date <span class="required">*</span></label>
+          <input type="date" id="bidSubmissionDate" class="form-control" 
+                 [(ngModel)]="newTender.bidSubmissionDate" 
+                 name="bidSubmissionDate" 
+                 required
+                 #bidSubmissionDate="ngModel">
+          <div *ngIf="bidSubmissionDate.invalid && bidSubmissionDate.touched" class="error-message">
+            <span>Bid submission date is required</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="bidSubmissionTime" class="form-label">Bid Submission End Time <span class="required">*</span></label>
+          <input type="time" id="bidSubmissionTime" class="form-control" 
+                 [(ngModel)]="newTender.bidSubmissionTime" 
+                 name="bidSubmissionTime" 
+                 required
+                 #bidSubmissionTime="ngModel">
+          <div *ngIf="bidSubmissionTime.invalid && bidSubmissionTime.touched" class="error-message">
+            <span>Bid submission time is required</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="bidOpeningDate" class="form-label">Bid Opening Date <span class="required">*</span></label>
+          <input type="date" id="bidOpeningDate" class="form-control" 
+                 [(ngModel)]="newTender.bidOpeningDate" 
+                 name="bidOpeningDate" 
+                 required
+                 #bidOpeningDate="ngModel">
+          <div *ngIf="bidOpeningDate.invalid && bidOpeningDate.touched" class="error-message">
+            <span>Bid opening date is required</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="bidOpeningTime" class="form-label">Bid Opening Time <span class="required">*</span></label>
+          <input type="time" id="bidOpeningTime" class="form-control" 
+                 [(ngModel)]="newTender.bidOpeningTime" 
+                 name="bidOpeningTime" 
+                 required
+                 #bidOpeningTime="ngModel">
+          <div *ngIf="bidOpeningTime.invalid && bidOpeningTime.touched" class="error-message">
+            <span>Bid opening time is required</span>
+          </div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Pre-Bid Meeting Required <span class="required">*</span></label>
+        <div class="radio-group">
+          <label class="radio-label">
+            <input type="radio" name="preBidMeetingRequired" value="Yes" [(ngModel)]="newTender.preBidMeetingRequired" required>
+            <span>Yes</span>
+          </label>
+          <label class="radio-label">
+            <input type="radio" name="preBidMeetingRequired" value="No" [(ngModel)]="newTender.preBidMeetingRequired" required>
+            <span>No</span>
+          </label>
+        </div>
+      </div>
+      <div *ngIf="newTender.preBidMeetingRequired === 'Yes'" class="conditional-section">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="preBidMeetingDate" class="form-label">Pre-Bid Meeting Date <span class="required">*</span></label>
+            <input type="date" id="preBidMeetingDate" class="form-control" 
+                   [(ngModel)]="newTender.preBidMeetingDate" 
+                   name="preBidMeetingDate" 
+                   required
+                   #preBidMeetingDate="ngModel">
+            <div *ngIf="preBidMeetingDate.invalid && preBidMeetingDate.touched" class="error-message">
+              <span>Pre-bid meeting date is required</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="preBidMeetingTime" class="form-label">Pre-Bid Meeting Time <span class="required">*</span></label>
+            <input type="time" id="preBidMeetingTime" class="form-control" 
+                   [(ngModel)]="newTender.preBidMeetingTime" 
+                   name="preBidMeetingTime" 
+                   required
+                   #preBidMeetingTime="ngModel">
+            <div *ngIf="preBidMeetingTime.invalid && preBidMeetingTime.touched" class="error-message">
+              <span>Pre-bid meeting time is required</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="preBidMeetingLocation" class="form-label">Pre-Bid Meeting Location <span class="required">*</span></label>
+            <input type="text" id="preBidMeetingLocation" class="form-control" 
+                   [(ngModel)]="newTender.preBidMeetingLocation" 
+                   name="preBidMeetingLocation" 
+                   required
+                   minlength="3"
+                   maxlength="200"
+                   #preBidMeetingLocation="ngModel">
+            <div *ngIf="preBidMeetingLocation.invalid && preBidMeetingLocation.touched" class="error-message">
+              <span *ngIf="preBidMeetingLocation.errors?.['required']">Pre-bid meeting location is required</span>
+              <span *ngIf="preBidMeetingLocation.errors?.['minlength']">Location must be at least 3 characters</span>
+              <span *ngIf="preBidMeetingLocation.errors?.['maxlength']">Location must not exceed 200 characters</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 4: Eligibility & Fee Details -->
+    <div class="form-section">
+      <h4 class="section-title">4. Eligibility & Fee Details</h4>
+      <div class="form-group">
+        <label class="form-label">EMD Required <span class="required">*</span></label>
+        <div class="radio-group">
+          <label class="radio-label">
+            <input type="radio" name="emdRequired" value="Yes" [(ngModel)]="newTender.emdRequired" required>
+            <span>Yes</span>
+          </label>
+          <label class="radio-label">
+            <input type="radio" name="emdRequired" value="No" [(ngModel)]="newTender.emdRequired" required>
+            <span>No</span>
+          </label>
+        </div>
+      </div>
+      <div *ngIf="newTender.emdRequired === 'Yes'" class="conditional-section">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="emdAmount" class="form-label">EMD Amount <span class="required">*</span></label>
+            <input type="text" id="emdAmount" class="form-control" 
+                   [(ngModel)]="newTender.emdAmount" 
+                   name="emdAmount" 
+                   required
+                   pattern="[0-9]+(\.[0-9]{1,2})?"
+                   #emdAmount="ngModel">
+            <div *ngIf="emdAmount.invalid && emdAmount.touched" class="error-message">
+              <span *ngIf="emdAmount.errors?.['required']">EMD amount is required</span>
+              <span *ngIf="emdAmount.errors?.['pattern']">Please enter a valid amount (e.g., 50000 or 50000.50)</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">EMD Exemption Allowed</label>
+            <div class="radio-group">
+              <label class="radio-label">
+                <input type="radio" name="emdExemptionAllowed" value="Yes" [(ngModel)]="newTender.emdExemptionAllowed">
+                <span>Yes</span>
+              </label>
+              <label class="radio-label">
+                <input type="radio" name="emdExemptionAllowed" value="No" [(ngModel)]="newTender.emdExemptionAllowed">
+                <span>No</span>
+              </label>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="emdSubmissionMode" class="form-label">EMD Submission Mode</label>
+            <select id="emdSubmissionMode" class="form-control" [(ngModel)]="newTender.emdSubmissionMode" name="emdSubmissionMode">
+              <option value="Online">Online</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="tenderFee" class="form-label">Tender Fee (if applicable)</label>
+          <input type="text" id="tenderFee" class="form-control" [(ngModel)]="newTender.tenderFee" name="tenderFee">
+        </div>
+        <div class="form-group">
+          <label for="tenderFeePaymentMode" class="form-label">Tender Fee Payment Mode</label>
+          <select id="tenderFeePaymentMode" class="form-control" [(ngModel)]="newTender.tenderFeePaymentMode" name="tenderFeePaymentMode">
+            <option value="Online">Online</option>
+            <option value="Offline">Offline</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="performanceSecurity" class="form-label">Performance Security / PBG (% of contract value)</label>
+          <input type="number" id="performanceSecurity" class="form-control" [(ngModel)]="newTender.performanceSecurity" name="performanceSecurity" min="0" max="100">
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 5: Document Uploads -->
+    <div class="form-section">
+      <h4 class="section-title">5. Document Uploads</h4>
+      <div class="form-group">
+        <label for="tenderDocument" class="form-label">Upload Tender Document (RFP / RFQ) <span class="required">*</span></label>
+        <input type="file" id="tenderDocument" class="form-control file-input" 
+               (change)="onFileChange($event, 'tenderDocument')" 
+               accept=".pdf,.doc,.docx">
+        <div *ngIf="!newTender.tenderDocument && showFileError" class="error-message">
+          <span>Tender document is required</span>
+        </div>
+        <div *ngIf="newTender.tenderDocument" class="file-info">
+          <span>Selected: {{ newTender.tenderDocument.name }}</span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="technicalSpecification" class="form-label">Upload Technical Specification</label>
+        <input type="file" id="technicalSpecification" class="form-control file-input" (change)="onFileChange($event, 'technicalSpecification')" accept=".pdf,.doc,.docx">
+      </div>
+      <div class="form-group">
+        <label for="boqFormat" class="form-label">Upload BOQ Format</label>
+        <input type="file" id="boqFormat" class="form-control file-input" (change)="onFileChange($event, 'boqFormat')" accept=".pdf,.doc,.docx,.xls,.xlsx">
+      </div>
+      <div class="form-group">
+        <label for="termsConditions" class="form-label">Upload Terms & Conditions</label>
+        <input type="file" id="termsConditions" class="form-control file-input" (change)="onFileChange($event, 'termsConditions')" accept=".pdf,.doc,.docx">
+      </div>
+      <div class="form-group">
+        <label for="draftContract" class="form-label">Upload Draft Contract / Agreement</label>
+        <input type="file" id="draftContract" class="form-control file-input" (change)="onFileChange($event, 'draftContract')" accept=".pdf,.doc,.docx">
+      </div>
+      <div class="form-group">
+        <label for="additionalDocuments" class="form-label">Upload Additional Supporting Documents</label>
+        <input type="file" id="additionalDocuments" class="form-control file-input" (change)="onFileChange($event, 'additionalDocuments')" accept=".pdf,.doc,.docx,.xls,.xlsx">
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="button" class="btn btn-secondary" (click)="onCancel()" [disabled]="isUploading || isCreating || isUpdating || isLoadingTender">Cancel</button>
+      <button type="submit" class="btn btn-primary" [disabled]="isUploading || isCreating || isUpdating || isLoadingTender">
+        <span *ngIf="isLoadingTender">Loading...</span>
+        <span *ngIf="isUploading">Uploading...</span>
+        <span *ngIf="isCreating">Creating Tender...</span>
+        <span *ngIf="isUpdating">Updating Tender...</span>
+        <span *ngIf="!isUploading && !isCreating && !isUpdating && !isLoadingTender">{{ editTenderId ? 'Update Tender' : 'Create Tender' }}</span>
+      </button>
+    </div>
+    <div *ngIf="isUploading || isCreating || isUpdating || isLoadingTender" class="upload-progress">
+      <p *ngIf="isLoadingTender">Loading tender data, please wait...</p>
+      <p *ngIf="isUploading">Uploading files, please wait...</p>
+      <p *ngIf="isCreating">Creating tender, please wait...</p>
+      <p *ngIf="isUpdating">Updating tender, please wait...</p>
+    </div>
+  </form>
+</div>

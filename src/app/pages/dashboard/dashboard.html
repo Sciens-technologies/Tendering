@@ -1,0 +1,117 @@
+<div class="dashboard-container">
+  <header class="dashboard-header">
+    <div class="header-content">
+      <div class="header-left">
+        <h1 class="dashboard-title">Tender Management Dashboard</h1>
+        <p class="dashboard-subtitle">Government Procurement System</p>
+      </div>
+      <div class="header-right">
+        <div class="user-info">
+          <span class="user-name">Administrator</span>
+          <button class="btn btn-secondary btn-sm" (click)="logout()">Logout</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="dashboard-main">
+    <div class="dashboard-content">
+      <section class="welcome-section">
+        <h2>Welcome Back</h2>
+        <p class="date-display">{{ currentDate | date:'fullDate' }}</p>
+      </section>
+
+      <section class="stats-section">
+        <div class="stats-grid">
+          <div *ngFor="let stat of stats" class="stat-card" [style.border-left-color]="stat.color">
+            <div class="stat-icon">{{ stat.icon }}</div>
+            <div class="stat-content">
+              <div class="stat-value">{{ stat.value }}</div>
+              <div class="stat-label">{{ stat.label }}</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="tenders-section">
+        <div class="section-header">
+          <h2>Recent Tenders</h2>
+          <button type="button" class="btn btn-primary" (click)="viewAllTenders()">View All</button>
+        </div>
+
+        <!-- Create New Tender Form Component -->
+                <app-create-tender-form
+                  [showForm]="showCreateForm"
+                  [editTenderId]="editTenderId"
+                  (tenderCreated)="editTenderId ? onTenderUpdated($event) : onTenderCreated($event)"
+                  (cancelled)="onFormCancelled()">
+                </app-create-tender-form>
+
+                <app-tender-details-modal
+                  [showModal]="showDetailsModal"
+                  [tenderId]="selectedTenderId"
+                  (closeModal)="closeDetailsModal()"
+                  (editTender)="onEditTender($event)">
+                </app-tender-details-modal>
+
+        <!-- Create Tender Button (when form is hidden) -->
+        <div class="create-tender-toggle" *ngIf="!showCreateForm">
+          <button class="btn btn-primary btn-create" (click)="toggleCreateForm()">
+            <span class="btn-icon">➕</span>
+            Create New Tender
+          </button>
+        </div>
+
+        <div class="tenders-table-container">
+          <table class="tenders-table">
+            <thead>
+              <tr>
+                <th>Tender Reference No.</th>
+                <th>Title</th>
+                <th>Status</th>
+                <th>Date</th>
+                <th>Value</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngIf="isLoading">
+                <td colspan="6" class="loading-row">
+                  <div class="loading-content">Loading tenders...</div>
+                </td>
+              </tr>
+              <tr *ngIf="!isLoading && recentTenders.length === 0">
+                <td colspan="6" class="no-results">
+                  <div class="no-results-content">
+                    <p>No tenders found.</p>
+                  </div>
+                </td>
+              </tr>
+              <tr *ngFor="let tender of recentTenders">
+                <td class="tender-id">{{ tender.tender_reference_no || tender.tender_id || tender.id }}</td>
+                <td class="tender-title">{{ tender.title }}</td>
+                <td>
+                  <span class="status-badge" [ngClass]="getStatusClass(tender.status)">
+                    {{ tender.status }}
+                  </span>
+                </td>
+                <td>{{ tender.date }}</td>
+                <td class="tender-value">{{ tender.value }}</td>
+                <td>
+                  <div class="action-buttons">
+                    <button class="btn-link btn-view" (click)="viewTenderDetails(tender)">View</button>
+                    <button class="btn-link btn-edit" (click)="onEditTender(getTenderId(tender))">Edit</button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="dashboard-footer">
+    <p>&copy; 2024 Government Tender Management System. All rights reserved.</p>
+  </footer>
+</div>

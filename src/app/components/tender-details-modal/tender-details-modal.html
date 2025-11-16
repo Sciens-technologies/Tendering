@@ -1,0 +1,226 @@
+<div class="modal-overlay" *ngIf="showModal" (click)="onClose()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Tender Details</h2>
+      <button class="btn-close" (click)="onClose()" type="button">×</button>
+    </div>
+
+    <div class="modal-body">
+      <div *ngIf="isLoading" class="loading-state">
+        <p>Loading tender details...</p>
+      </div>
+
+      <div *ngIf="error && !isLoading" class="error-state">
+        <p class="error-message">{{ error }}</p>
+        <button class="btn btn-secondary" (click)="loadTenderDetails()">Retry</button>
+      </div>
+
+      <!-- Debug info (remove in production) -->
+      <div *ngIf="!isLoading && !error && !tender" style="padding: 20px; color: red;">
+        <p>No tender data available.</p>
+        <p>TenderId: {{ tenderId || 'Not provided' }}</p>
+        <p>ShowModal: {{ showModal }}</p>
+        <button class="btn btn-secondary" (click)="loadTenderDetails()" [disabled]="!tenderId">Try Loading Again</button>
+      </div>
+
+      <div *ngIf="!isLoading && !error && tender" class="tender-details">
+        <!-- Basic Information -->
+        <section class="detail-section">
+          <h3 class="section-title">Basic Information</h3>
+          <div class="detail-grid">
+            <div class="detail-item full-width">
+              <label>Tender Reference No.</label>
+              <p>{{ tender.tender_reference_no || tender.tender_id || tender.id || 'N/A' }}</p>
+            </div>
+            <div class="detail-item full-width">
+              <label>Tender Title</label>
+              <p>{{ tender.tender_title || tender.title || 'N/A' }}</p>
+            </div>
+            <div class="detail-item full-width">
+              <label>Description</label>
+              <p>{{ tender.description || 'N/A' }}</p>
+            </div>
+            <div class="detail-item">
+              <label>Tender Type (Cover)</label>
+              <p>{{ getTenderTypeDisplay(tender.tender_type_cover || tender.tenderType) || 'N/A' }}</p>
+            </div>
+            <div class="detail-item">
+              <label>Tender Type (Category)</label>
+              <p>{{ tender.tender_type || tender.category || 'N/A' }}</p>
+            </div>
+            <div class="detail-item">
+              <label>Selection Method</label>
+              <p>{{ tender.selection_method || 'N/A' }}</p>
+            </div>
+            <div class="detail-item">
+              <label>Department</label>
+              <p>{{ tender.department || 'N/A' }}</p>
+            </div>
+            <div class="detail-item">
+              <label>Division</label>
+              <p>{{ tender.division || 'N/A' }}</p>
+            </div>
+            <div class="detail-item">
+              <label>Tender Category</label>
+              <p>{{ tender.tender_category || 'N/A' }}</p>
+            </div>
+            <div class="detail-item">
+              <label>Tender Validity (Days)</label>
+              <p>{{ tender.tender_validity_days !== undefined && tender.tender_validity_days !== null ? tender.tender_validity_days : 'N/A' }}</p>
+            </div>
+            <div class="detail-item">
+              <label>Status</label>
+              <span class="status-badge" [ngClass]="'status-' + (tender.status?.toLowerCase() || 'pending')">
+                {{ tender.status || 'Pending' }}
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Selection Method Specific Fields -->
+        <section class="detail-section" *ngIf="tender.selection_method === 'L1' || tender.selection_method === 'Item wise L1'">
+          <h3 class="section-title">L1 Selection Details</h3>
+          <div class="detail-grid">
+            <div class="detail-item">
+              <label>Pre-Qualification</label>
+              <p>{{ getYesNo(tender.pre_qualification) }}</p>
+            </div>
+            <div class="detail-item">
+              <label>Minimum Technical Score</label>
+              <p>{{ (tender.minimum_technical_score ?? tender.min_technical_score) !== undefined && (tender.minimum_technical_score ?? tender.min_technical_score) !== null ? (tender.minimum_technical_score ?? tender.min_technical_score) : 'N/A' }}</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="detail-section" *ngIf="tender.selection_method === 'QCBS'">
+          <h3 class="section-title">QCBS Selection Details</h3>
+          <div class="detail-grid">
+            <div class="detail-item">
+              <label>Pre-Qualification</label>
+              <p>{{ getYesNo(tender.pre_qualification) }}</p>
+            </div>
+            <div class="detail-item">
+              <label>Technical Weightage (%)</label>
+              <p>{{ tender.technical_weightage !== undefined && tender.technical_weightage !== null ? tender.technical_weightage : 'N/A' }}</p>
+            </div>
+            <div class="detail-item">
+              <label>Financial Weightage (%)</label>
+              <p>{{ tender.financial_weightage !== undefined && tender.financial_weightage !== null ? tender.financial_weightage : 'N/A' }}</p>
+            </div>
+            <div class="detail-item">
+              <label>Minimum Technical Score</label>
+              <p>{{ (tender.minimum_technical_score ?? tender.min_technical_score) !== undefined && (tender.minimum_technical_score ?? tender.min_technical_score) !== null ? (tender.minimum_technical_score ?? tender.min_technical_score) : 'N/A' }}</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Key Dates -->
+        <section class="detail-section">
+          <h3 class="section-title">Key Dates</h3>
+          <div class="detail-grid">
+            <div class="detail-item">
+              <label>Publication Date</label>
+              <p>{{ tender.created_at ? formatDate(tender.created_at) : 'N/A' }}</p>
+            </div>
+            <div class="detail-item">
+              <label>Pre-Bid Query Submission</label>
+              <p>{{ tender.prebid_query_submission ? formatDate(tender.prebid_query_submission) : 'N/A' }}</p>
+            </div>
+            <div class="detail-item">
+              <label>Bid Submission End</label>
+              <p>{{ tender.bid_submission_end ? formatDate(tender.bid_submission_end) : 'N/A' }}</p>
+            </div>
+            <div class="detail-item">
+              <label>Bid Opening Date & Time</label>
+              <p>{{ tender.bid_opening_datetime ? formatDate(tender.bid_opening_datetime) : 'N/A' }}</p>
+            </div>
+            <div class="detail-item" *ngIf="tender.prebid_meeting_required">
+              <label>Pre-Bid Meeting Date & Time</label>
+              <p>{{ tender.prebid_meeting_datetime ? formatDate(tender.prebid_meeting_datetime) : 'N/A' }}</p>
+            </div>
+            <div class="detail-item" *ngIf="tender.prebid_meeting_required">
+              <label>Pre-Bid Meeting Location</label>
+              <p>{{ tender.prebid_meeting_location || 'N/A' }}</p>
+            </div>
+            <div class="detail-item">
+              <label>Pre-Bid Meeting Required</label>
+              <p>{{ getYesNo(tender.prebid_meeting_required) }}</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Eligibility & Fee Details -->
+        <section class="detail-section">
+          <h3 class="section-title">Eligibility & Fee Details</h3>
+          <div class="detail-grid">
+            <div class="detail-item">
+              <label>EMD Required</label>
+              <p>{{ getYesNo(tender.emd_required) }}</p>
+            </div>
+            <div class="detail-item" *ngIf="isTrue(tender.emd_required)">
+              <label>EMD Amount</label>
+              <p>{{ tender.emd_amount ? formatCurrency(tender.emd_amount) : 'N/A' }}</p>
+            </div>
+            <div class="detail-item" *ngIf="isTrue(tender.emd_required)">
+              <label>EMD Exemption Allowed</label>
+              <p>{{ getYesNo(tender.emd_exemption_allowed) }}</p>
+            </div>
+            <div class="detail-item" *ngIf="isTrue(tender.emd_required)">
+              <label>EMD Submission Mode</label>
+              <p>{{ tender.emd_submission_mode || 'N/A' }}</p>
+            </div>
+            <div class="detail-item" *ngIf="isGreaterThanZero(tender.tender_fee)">
+              <label>Tender Fee</label>
+              <p>{{ formatCurrency(tender.tender_fee) }}</p>
+            </div>
+            <div class="detail-item" *ngIf="isGreaterThanZero(tender.tender_fee)">
+              <label>Tender Fee Payment Mode</label>
+              <p>{{ tender.tender_fee_payment_mode || 'N/A' }}</p>
+            </div>
+            <div class="detail-item" *ngIf="isGreaterThanZero(tender.performance_security_percent)">
+              <label>Performance Security / PBG (%)</label>
+              <p>{{ tender.performance_security_percent }}%</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Documents -->
+        <section class="detail-section" *ngIf="tender.documents && tender.documents.length > 0">
+          <h3 class="section-title">Documents</h3>
+          <div class="documents-list">
+            <div class="document-item" *ngFor="let doc of tender.documents">
+              <div class="document-info">
+                <label>{{ doc.document_type || 'Document' }}</label>
+                <p>{{ doc.file_name || 'N/A' }}</p>
+                <span class="document-size" *ngIf="doc.file_size">
+                  {{ formatFileSize(doc.file_size) }}
+                </span>
+              </div>
+              <a *ngIf="getDocumentUrl(doc)" [href]="getDocumentUrl(doc)" target="_blank" class="btn-download">Download</a>
+            </div>
+          </div>
+        </section>
+
+        <!-- Additional Information -->
+        <section class="detail-section">
+          <h3 class="section-title">Additional Information</h3>
+          <div class="detail-grid">
+            <div class="detail-item">
+              <label>Created At</label>
+              <p>{{ tender.created_at ? formatDate(tender.created_at) : 'N/A' }}</p>
+            </div>
+            <div class="detail-item">
+              <label>Value</label>
+              <p>{{ tender.value || 'N/A' }}</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div class="modal-footer" *ngIf="!isLoading && !error && tender">
+      <button class="btn btn-secondary" (click)="onClose()">Close</button>
+      <button class="btn btn-primary" (click)="onEdit()">Edit</button>
+    </div>
+  </div>
+</div>

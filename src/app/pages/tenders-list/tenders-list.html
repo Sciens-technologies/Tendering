@@ -1,0 +1,215 @@
+<div class="tenders-list-container">
+  <header class="list-header">
+    <div class="header-content">
+      <div class="header-left">
+        <button class="btn-back" (click)="goBack()">
+          <span>←</span> Back to Dashboard
+        </button>
+        <h1 class="page-title">All Tenders</h1>
+        <p class="page-subtitle">Complete tender management and tracking</p>
+      </div>
+      <div class="header-right">
+        <button class="btn btn-primary" (click)="toggleCreateForm()" *ngIf="!showCreateForm">
+          <span>➕</span> Create New Tender
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="list-main">
+    <div class="list-content">
+              <!-- Create New Tender Form Component -->
+              <app-create-tender-form
+                [showForm]="showCreateForm"
+                [editTenderId]="editTenderId"
+                (tenderCreated)="editTenderId ? onTenderUpdated($event) : onTenderCreated($event)"
+                (cancelled)="onFormCancelled()">
+              </app-create-tender-form>
+
+              <app-tender-details-modal
+                [showModal]="showDetailsModal"
+                [tenderId]="selectedTenderId"
+                (closeModal)="closeDetailsModal()"
+                (editTender)="onEditTender($event)">
+              </app-tender-details-modal>
+
+      <!-- Filters and Search Section -->
+      <section class="filters-section">
+        <div class="filters-card">
+          <div class="filters-header">
+            <h2>Search & Filters</h2>
+            <button class="btn-clear" (click)="clearFilters()">Clear All</button>
+          </div>
+
+          <div class="filters-body">
+            <div class="filter-group search-group">
+              <label for="search" class="filter-label">Search</label>
+              <input
+                type="text"
+                id="search"
+                class="form-control search-input"
+                [(ngModel)]="searchTerm"
+                (input)="onSearch()"
+                placeholder="Search by ID, title, description, or category..."
+              />
+            </div>
+
+            <div class="filter-group">
+              <label for="status-filter" class="filter-label">Status</label>
+              <select
+                id="status-filter"
+                class="form-control filter-select"
+                [(ngModel)]="statusFilter"
+                (change)="onFilterChange()"
+              >
+                <option *ngFor="let status of statusOptions" [value]="status">
+                  {{ status === 'all' ? 'All Statuses' : status }}
+                </option>
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <label for="category-filter" class="filter-label">Tender Category</label>
+              <select
+                id="category-filter"
+                class="form-control filter-select"
+                [(ngModel)]="categoryFilter"
+                (change)="onFilterChange()"
+              >
+                <option *ngFor="let category of categoryOptions" [value]="category">
+                  {{ category === 'all' ? 'All Categories' : category }}
+                </option>
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <label for="tender-type-filter" class="filter-label">Tender Type</label>
+              <select
+                id="tender-type-filter"
+                class="form-control filter-select"
+                [(ngModel)]="tenderTypeFilter"
+                (change)="onFilterChange()"
+              >
+                <option *ngFor="let type of tenderTypeOptions" [value]="type">
+                  {{ type === 'all' ? 'All Types' : type }}
+                </option>
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <label for="selection-method-filter" class="filter-label">Selection Method</label>
+              <select
+                id="selection-method-filter"
+                class="form-control filter-select"
+                [(ngModel)]="selectionMethodFilter"
+                (change)="onFilterChange()"
+              >
+                <option *ngFor="let method of selectionMethodOptions" [value]="method">
+                  {{ method === 'all' ? 'All Methods' : method }}
+                </option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Results Summary -->
+      <div class="results-summary">
+        <p>
+          Showing <strong>{{ (currentPage - 1) * itemsPerPage + 1 }}</strong> to 
+          <strong>{{ Math.min(currentPage * itemsPerPage, totalCount) }}</strong> of 
+          <strong>{{ totalCount }}</strong> tenders
+        </p>
+      </div>
+
+      <!-- Tenders Table -->
+      <section class="table-section">
+        <div class="table-card">
+          <div class="table-container">
+            <table class="tenders-table">
+              <thead>
+                <tr>
+                  <th>Tender Reference No.</th>
+                  <th>Title</th>
+                  <th>Category</th>
+                  <th>Status</th>
+                  <th>Date</th>
+                  <th>Value</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngIf="isLoading">
+                  <td colspan="7" class="loading-row">
+                    <div class="loading-content">Loading tenders...</div>
+                  </td>
+                </tr>
+                <tr *ngFor="let tender of paginatedTenders">
+                  <td class="tender-id">{{ tender.tender_reference_no || tender.tender_id || tender.id }}</td>
+                  <td class="tender-title">{{ tender.title }}</td>
+                  <td class="tender-category">{{ tender.category || 'N/A' }}</td>
+                  <td>
+                    <span class="status-badge" [ngClass]="getStatusClass(tender.status)">
+                      {{ tender.status }}
+                    </span>
+                  </td>
+                  <td>{{ tender.date }}</td>
+                  <td class="tender-value">{{ tender.value }}</td>
+                  <td>
+                    <div class="action-buttons">
+                      <button class="btn-link btn-view" (click)="viewTenderDetails(getTenderIdString(tender))">View</button>
+                      <button class="btn-link btn-edit" (click)="onEditTender(getTenderIdString(tender))">Edit</button>
+                    </div>
+                  </td>
+                </tr>
+                <tr *ngIf="paginatedTenders.length === 0">
+                  <td colspan="7" class="no-results">
+                    <div class="no-results-content">
+                      <p>No tenders found matching your criteria.</p>
+                      <button class="btn btn-secondary" (click)="clearFilters()">Clear Filters</button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Pagination -->
+          <div class="pagination" *ngIf="totalPages > 1">
+            <div class="pagination-info">
+              <span>Page {{ currentPage }} of {{ totalPages }}</span>
+            </div>
+            <div class="pagination-controls">
+              <button
+                class="btn-pagination"
+                [disabled]="currentPage === 1"
+                (click)="previousPage()"
+              >
+                Previous
+              </button>
+              <div class="page-numbers">
+                <button
+                  *ngFor="let page of getPageNumbers()"
+                  class="btn-page"
+                  [class.active]="page === currentPage"
+                  [class.ellipsis]="page === '...'"
+                  [disabled]="page === '...'"
+                  (click)="onPageClick(page)"
+                >
+                  {{ page }}
+                </button>
+              </div>
+              <button
+                class="btn-pagination"
+                [disabled]="currentPage === totalPages"
+                (click)="nextPage()"
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
